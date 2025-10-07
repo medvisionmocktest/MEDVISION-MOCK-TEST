@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pediatrics Mock Test — 50 MCQs</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;max-width:900px;margin:20px auto;padding:18px;line-height:1.4;color:#111}
+  h1{font-size:1.6rem;margin-bottom:6px}
+  .question{border:1px solid #e4e4e4;padding:12px;border-radius:8px;margin:10px 0;background:#fbfbfb}
+  .opts{margin-top:8px}
+  label{display:block;margin:6px 0;cursor:pointer}
+  .btn{display:inline-block;padding:10px 14px;background:#0066cc;color:white;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+  .small{font-size:0.9rem;color:#444}
+  #result{margin-top:14px;padding:12px;border-radius:8px;background:#eef;display:none}
+  #answers{margin-top:10px}
+  .correct{color:green;font-weight:700}
+  .wrong{color:red;font-weight:700}
+  .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .timer{font-weight:700}
+  footer{margin-top:18px;color:#666;font-size:0.9rem}
+</style>
+</head>
+<body>
+<h1>Pediatrics Mock Test — 50 MCQs</h1>
+<p class="small">Instructions: Select one option for each question. When ready, click <strong>Submit</strong> to see your score and correct answers.</p>
+<div class="meta">
+  <div><label>Time limit (minutes): <input id="timelimit" type="number" value="0" min="0" style="width:70px;margin-left:6px"></label></div>
+  <div class="timer" id="timer">Timer: —</div>
+  <div><button class="btn" id="startTimer">Start Timer</button></div>
+</div>
+
+<form id="quizForm"></form>
+
+<div style="margin-top:12px">
+  <button class="btn" id="submitBtn">Submit</button>
+  <button class="btn" id="resetBtn" style="background:#888;margin-left:8px">Reset</button>
+  <button class="btn" id="downloadBtn" style="background:#2d7a2d;margin-left:8px">Download Results</button>
+</div>
+
+<div id="result">
+  <div id="scoreLine"></div>
+  <div id="answers"></div>
+</div>
+
+<footer>
+  <div>Open this file in any modern browser (Chrome, Edge, Firefox). To host online, upload this file to GitHub Pages or any static-file host.</div>
+</footer>
+
+<script>
+// Questions array (50 questions)
+const questions = [
+{q:"At what time is the APGAR score assessed in a newborn?", a:["At 1 and 3 minutes","At 1 and 5 minutes","At 5 and 10 minutes","Only at 1 minute"], ans:1},
+{q:"Exclusive breastfeeding is recommended up to:", a:["4 months","5 months","6 months","9 months"], ans:2},
+{q:"Vitamin A deficiency in children causes:", a:["Rickets","Xerophthalmia","Pellagra","Beri-Beri"], ans:1},
+{q:"Normal heart rate of a newborn is:", a:["60–80/min","80–100/min","100–160/min","160–200/min"], ans:2},
+{q:"According to WHO, Low Birth Weight (LBW) baby is:", a:["<3.0 kg","<2.5 kg","<2.0 kg","<1.5 kg"], ans:1},
+{q:"The main cause of Kwashiorkor is:", a:["Protein deficiency","Vitamin deficiency","Calorie deficiency","Iron deficiency"], ans:0},
+{q:"Which is the first primary tooth to erupt?", a:["Central incisor","Lateral incisor","First molar","Canine"], ans:0},
+{q:"DPT vaccine is given at:", a:["2, 4, 6 years","6, 10, 14 weeks","Birth, 6 weeks, 9 months","9, 12, 15 months"], ans:1},
+{q:"Measles vaccine is given at:", a:["6 months","9 months","12 months","18 months"], ans:1},
+{q:"The most common childhood malignancy is:", a:["Wilms tumor","Neuroblastoma","Acute Lymphoblastic Leukemia (ALL)","Retinoblastoma"], ans:2},
+{q:"Average weight of a 1-year-old child is approximately:", a:["6 kg","8 kg","10 kg","12 kg"], ans:2},
+{q:"BCG vaccine protects against:", a:["Diphtheria","Tuberculosis","Polio","Hepatitis B"], ans:1},
+{q:"Average crown–heel length of a newborn is:", a:["35 cm","45 cm","50 cm","60 cm"], ans:2},
+{q:"The fontanelle that closes last is:", a:["Anterior","Posterior","Mastoid","Sphenoidal"], ans:0},
+{q:"Rickets is caused by deficiency of:", a:["Vitamin A","Vitamin C","Vitamin D","Vitamin K"], ans:2},
+{q:"ORS is mainly used to correct:", a:["Protein deficiency","Dehydration","Vitamin deficiency","Malnutrition"], ans:1},
+{q:"Most common cause of pneumonia in children is:", a:["Staphylococcus aureus","Streptococcus pneumoniae","Mycobacterium tuberculosis","Klebsiella pneumoniae"], ans:1},
+{q:"First vaccine given after birth is:", a:["BCG","OPV (Zero dose)","Hepatitis B","All of the above"], ans:3},
+{q:"In marasmus, the deficiency is of:", a:["Protein only","Calories only","Both protein and calories","Vitamins only"], ans:2},
+{q:"The weight of a child usually doubles by:", a:["3 months","5 months","6 months","9 months"], ans:1},
+{q:"The weight of a child usually triples by:", a:["9 months","10 months","12 months","18 months"], ans:2},
+{q:"Which vitamin prevents Neural Tube Defects (NTDs) in newborns?", a:["Vitamin A","Vitamin B6","Folic acid","Vitamin D"], ans:2},
+{q:"Poliomyelitis mainly affects:", a:["Brainstem","Cerebellum","Spinal cord (anterior horn cells)","Motor end plate"], ans:2},
+{q:"Most common congenital heart disease is:", a:["Atrial septal defect","Ventricular septal defect","Patent ductus arteriosus","Tetralogy of Fallot"], ans:1},
+{q:"The test for diagnosis of congenital hypothyroidism in newborns is:", a:["T3/T4","TSH","Thyroid scan","X-ray"], ans:1},
+{q:"Commonest cause of seizures in children is:", a:["Epilepsy","Hypoglycemia","Febrile seizures","Trauma"], ans:2},
+{q:"The “Koplik’s spots” are seen in:", a:["Mumps","Rubella","Measles","Chickenpox"], ans:2},
+{q:"Which condition is also called “Blue baby syndrome”?", a:["Tetralogy of Fallot","VSD","ASD","PDA"], ans:0},
+{q:"Which vaccine is given at birth in India?", a:["BCG, OPV, Hepatitis B","BCG, DPT, Measles","OPV, Typhoid, Hepatitis B","BCG, Hib, Tetanus"], ans:0},
+{q:"Normal respiratory rate of a newborn is:", a:["20–30/min","30–40/min","40–60/min","60–80/min"], ans:2},
+{q:"Cleft lip is usually repaired at:", a:["Birth","6 weeks","3 months","1 year"], ans:2},
+{q:"Commonest cause of diarrhea in children is:", a:["Rotavirus","Cholera","Shigella","E. coli"], ans:0},
+{q:"Commonest cause of meningitis in children is:", a:["Streptococcus pneumoniae","Haemophilus influenzae","Neisseria meningitidis","All of the above"], ans:3},
+{q:"Which condition is associated with “Strawberry tongue”?", a:["Diphtheria","Scarlet fever","Typhoid","Pertussis"], ans:1},
+{q:"Best food for infants less than 6 months is:", a:["Cow’s milk","Formula milk","Breast milk","Rice water"], ans:2},
+{q:"Mongolian spots are commonly seen on:", a:["Face","Buttocks","Hands","Abdomen"], ans:1},
+{q:"Commonest cause of vitamin D deficiency rickets in India is:", a:["Lack of sunlight exposure","Dietary deficiency","Malabsorption","Chronic kidney disease"], ans:0},
+{q:"Which condition shows “Pot belly, moon face, flaky paint dermatosis”?", a:["Marasmus","Kwashiorkor","Rickets","Scurvy"], ans:1},
+{q:"Neonatal sepsis is most commonly caused by:", a:["Staphylococcus aureus","E. coli","Group B Streptococcus","Klebsiella"], ans:2},
+{q:"Down’s syndrome is caused by:", a:["Trisomy 18","Trisomy 13","Trisomy 21","Monosomy X"], ans:2},
+{q:"Which condition is called “Whooping cough”?", a:["Diphtheria","Pertussis","Bronchitis","Pneumonia"], ans:1},
+{q:"Vitamin C deficiency in children leads to:", a:["Rickets","Scurvy","Pellagra","Beri-Beri"], ans:1},
+{q:"What is the most common cause of iron deficiency anemia in children?", a:["Poor diet","Malabsorption","Hookworm infestation","Chronic infections"], ans:2},
+{q:"Which vaccine is contraindicated in pregnancy?", a:["Tetanus","Influenza","Rubella","Hepatitis B"], ans:2},
+{q:"Normal head circumference of a newborn is:", a:["28–30 cm","30–33 cm","33–35 cm","35–38 cm"], ans:2},
+{q:"The most common congenital anomaly of GIT is:", a:["Hirschsprung’s disease","Pyloric stenosis","Cleft lip and palate","Esophageal atresia"], ans:3},
+{q:"The first reflex to disappear in infants is:", a:["Moro reflex","Rooting reflex","Palmar grasp reflex","Tonic neck reflex"], ans:1},
+{q:"Which milk is contraindicated in infants <1 year?", a:["Breast milk","Cow’s milk","Formula milk","None"], ans:1},
+{q:"Which vitamin deficiency causes neural tube defects?", a:["Vitamin A","Vitamin B6","Folic acid","Vitamin K"], ans:2},
+{q:"A 3-year-old child is unable to speak sentences but can say a few words. This is likely:", a:["Normal development","Speech delay","Hearing loss","Autism"], ans:1}
+];
+
+// Render quiz
+const form = document.getElementById('quizForm');
+questions.forEach((item, idx) => {
+  const div = document.createElement('div');
+  div.className = 'question';
+  div.innerHTML = `<strong>Q${idx+1}.</strong> ${item.q}`;
+  const opts = document.createElement('div'); opts.className='opts';
+  item.a.forEach((opt, i) => {
+    const id = `q${idx}_opt${i}`;
+    const label = document.createElement('label');
+    label.innerHTML = `<input type="radio" name="q${idx}" id="${id}" value="${i}"> ${String.fromCharCode(65+i)}. ${opt}`;
+    opts.appendChild(label);
+  });
+  div.appendChild(opts);
+  form.appendChild(div);
+});
+
+// Submit handling
+document.getElementById('submitBtn').addEventListener('click', function(e){
+  e.preventDefault();
+  let score=0; let total=questions.length; let answersHtml='';
+  questions.forEach((item, idx)=>{
+    const sel = document.querySelector(`input[name="q${idx}"]:checked`);
+    const correctIndex = item.ans;
+    if(sel && parseInt(sel.value)===correctIndex) score++;
+    const chosen = sel ? parseInt(sel.value) : null;
+    answersHtml += `<div style="margin-bottom:6px"><strong>Q${idx+1}.</strong> ${item.q}<br>`;
+    answersHtml += `Your answer: ${chosen===null?'<em>Not answered</em>':String.fromCharCode(65+chosen)+'. '+item.a[chosen]}<br>`;
+    answersHtml += `Correct answer: <span class="correct">${String.fromCharCode(65+correctIndex)}. ${item.a[correctIndex]}</span></div>`;
+  });
+  document.getElementById('scoreLine').innerHTML = `Score: <strong>${score}</strong> / ${total}  (${Math.round(score/total*100)}%)`;
+  document.getElementById('answers').innerHTML = answersHtml;
+  document.getElementById('result').style.display='block';
+  // stop timer if running
+  stopTimer();
+});
+
+// Reset
+document.getElementById('resetBtn').addEventListener('click', function(){
+  if(confirm('Reset all answers?')){
+    document.querySelectorAll('input[type=radio]').forEach(i=>i.checked=false);
+    document.getElementById('result').style.display='none';
+  }
+});
+
+// Download results as text file
+document.getElementById('downloadBtn').addEventListener('click', function(){
+  let txt = `Pediatrics Mock Test Results\\nGenerated: ${new Date().toLocaleString()}\\n\\n`;
+  questions.forEach((item, idx)=>{
+    const sel = document.querySelector(`input[name="q${idx}"]:checked`);
+    const chosen = sel ? parseInt(sel.value) : null;
+    const correctIndex = item.ans;
+    txt += `Q${idx+1}. ${item.q}\\nYour answer: ${chosen===null?'Not answered':String.fromCharCode(65+chosen)+'. '+item.a[chosen]}\\nCorrect: ${String.fromCharCode(65+correctIndex)}. ${item.a[correctIndex]}\\n\\n`;
+  });
+  const blob = new Blob([txt], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'pediatrics_mock_test_results.txt'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+// Timer
+let interval=null;
+function startTimer(seconds){
+  let remain = seconds;
+  const el = document.getElementById('timer');
+  if(interval) clearInterval(interval);
+  interval = setInterval(()=>{
+    if(remain<=0){ el.textContent='Time: 00:00'; clearInterval(interval); alert('Time is up! Submitting the test.'); document.getElementById('submitBtn').click(); return; }
+    const m = Math.floor(remain/60).toString().padStart(2,'0');
+    const s = (remain%60).toString().padStart(2,'0');
+    el.textContent = `Time: ${m}:${s}`;
+    remain--;
+  },1000);
+}
+function stopTimer(){ if(interval){ clearInterval(interval); interval=null; document.getElementById('timer').textContent='Timer: —'; } }
+
+document.getElementById('startTimer').addEventListener('click', ()=>{
+  const mins = parseInt(document.getElementById('timelimit').value||0);
+  if(mins>0) startTimer(mins*60);
+  else alert('Set a time limit (minutes) greater than 0 to start timer.');
+});
+
+</script>
+</body>
+</html>
